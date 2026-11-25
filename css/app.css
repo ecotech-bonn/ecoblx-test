@@ -1472,24 +1472,22 @@ dialog {
     grid-column: 1 / -1;
 }
 
-/* Signalstaerke: Farbpunkt vor dem Wert (app.js setzt data-q) */
-#blxRssi[data-q]:not([data-q=""])::before {
-    content: '';
-    display: inline-block;
-    width: 0.55em;
-    height: 0.55em;
-    border-radius: 50%;
-    margin-right: 0.4em;
-    vertical-align: 0.05em;
-    background-color: var(--success);
+/* Signalstaerke: Empfangsbalken + Wert in der Farbe der Empfangsqualitaet (app.js bdShowRssi() setzt data-q) */
+#blxRssi i {
+    margin-right: 0.35em;
 }
 
-#blxRssi[data-q="weak"]::before {
-    background-color: var(--warn);
+#blxRssi[data-q="vgood"],
+#blxRssi[data-q="good"] {
+    color: var(--success);
 }
 
-#blxRssi[data-q="none"]::before {
-    background-color: var(--text-faint);
+#blxRssi[data-q="weak"] {
+    color: var(--warn);
+}
+
+#blxRssi[data-q="poor"] {
+    color: var(--danger);
 }
 
 /* Messdaten: Laden in den Browser, darunter Tabelle/Grafik/Export */
