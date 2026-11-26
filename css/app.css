@@ -2214,6 +2214,16 @@ dialog .pf-editor.pf-chan-editor {
         width: 5.6em;
     }
 
+    /* Multiplikator, GW unten/oben: Spaltennamen laenger als bei den uebrigen Zahlen */
+    & .pf-col-m {
+        width: 6.9em;
+    }
+
+    & .pf-col-l,
+    & .pf-col-h {
+        width: 6.4em;
+    }
+
     & .pf-col-alm {
         width: 3.8em;
     }
@@ -2287,6 +2297,16 @@ dialog .pf-editor.pf-chan-editor {
 
     & .pf-c-no {
         white-space: nowrap;
+    }
+
+    /* 'Kanal-Nr.' darf im Kopf umbrechen (zwei Kopfzeilen hoch) */
+    & th.pf-c-no {
+        white-space: normal;
+    }
+
+    & th .pf-info {
+        font-size: 1.1em;
+        vertical-align: baseline;
     }
 
     & td.pf-c-alm {
@@ -2391,7 +2411,7 @@ button.pf-move:disabled {
     opacity: 0.25;
 }
 
-@container (min-width: 860.01px) {
+@container (min-width: 920.01px) {
     dialog .pf-editor.pf-chan-editor {
         padding: 0 0.5em 0.5em 0.5em;
     }
@@ -2640,7 +2660,7 @@ button.pf-noteline {
 /* Schmaler Editor (Handy, Tablet hochkant): jeder Kanal als Karte, Spaltennamen ueber den Feldern
    (data-label), kein seitliches Scrollen. Raster mit 12 Spalten:
    Zeile 1: Nummer, Modus, Aktionen | 2: Adresse, Befehl, Index, Einheit | 3: Faktor, Offset | 4: Alarm, tief, hoch */
-@container (max-width: 860px) {
+@container (max-width: 920px) {
     .pf-btxt {
         display: none;
     }
