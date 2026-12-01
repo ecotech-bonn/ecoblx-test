@@ -1841,6 +1841,112 @@ dialog:has(.bd-chart) {
     min-width: 2.6em;
 }
 
+/* ===================== 6a. SDI-12-Bus durchsuchen (sdibus.js) ===================== */
+/* container-type: breite Tabelle bestimmt nicht die Dialogbreite (scrollt innen), deshalb Breite fest */
+dialog:has(.sb-wrap) {
+    width: min(52em, 94vw);
+}
+
+.sb-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    min-width: 0;
+    container-type: inline-size;
+    white-space: normal;
+    font-size: 0.94em;
+}
+
+.sb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em 0.8em;
+}
+
+.sb-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    color: var(--text-muted);
+    font-size: 0.9em;
+}
+
+.sb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--warn);
+    background-color: var(--warn-soft);
+    color: var(--warn);
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.sb-status {
+    min-height: 1.4em;
+    color: var(--text-muted);
+
+    &.sb-ok {
+        color: var(--success);
+    }
+
+    &.sb-warn {
+        color: var(--warn);
+    }
+
+    &.sb-err {
+        color: var(--danger);
+    }
+}
+
+.sb-muted {
+    color: var(--text-muted);
+}
+
+.sb-tablewrap {
+    overflow-x: auto;
+}
+
+.sb-table {
+    border-collapse: collapse;
+    width: 100%;
+
+    & th {
+        font-size: 0.78em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-align: left;
+        padding: 0.3em 0.45em;
+        border-bottom: 1px solid var(--border-strong);
+        white-space: nowrap;
+    }
+
+    & td {
+        padding: 0.3em 0.45em;
+        border-top: 1px solid var(--border);
+        background-color: var(--surface);
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+
+    & tr.sb-row-bad > td {
+        background-color: var(--warn-soft);
+    }
+
+    & tr.sb-row-bad i {
+        color: var(--warn);
+    }
+
+    & .sb-cmd {
+        text-transform: none;
+    }
+}
+
 /* ===================== 7. Parameter-Editoren (params.js) ===================== */
 /* Editor-Dialog mit fester Groesse: beim Aufklappen, Zufuegen und Entfernen verschiebt sich nichts.
    Kopfzeile (Ueberblick, Aenderungen) und Fuss (Knoepfe) stehen fest, nur die Mitte scrollt. */
