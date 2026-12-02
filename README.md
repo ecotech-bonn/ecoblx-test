@@ -1,7 +1,7 @@
 ﻿# enviLog (Distribution)
 
 Automatisch erzeugte, minifizierte Version fuer GitHub Pages (envilog.app).
-Nicht direkt bearbeiten - Quelle: ecoblx, Commit dc6d1e2.
+Nicht direkt bearbeiten - Quelle: ecoblx, Commit 14742e8.
 
 - App: Wurzelverzeichnis (https://envilog.app/)
 - `app/`: alte Adresse, nur Weiterleitung (Quelle: ecoblx `make/pages_legacy_app/`)
