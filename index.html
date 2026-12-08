@@ -111,10 +111,9 @@
                     </button>
                 </div>
 
-                <!-- PIN-Eingabe, nur sichtbar wenn Geraet eine PIN verlangt -->
+                <!-- PIN-Eingabe, nur sichtbar wenn Geraet eine PIN verlangt ("PIN erforderlich" steht in der Status-Karte) -->
                 <div id="blxPinEnter" class="bd-card bd-attention" style="display:none">
-                    <div><i class="bi-shield-lock"></i> <b data-ll="PIN required">PIN required</b></div>
-                    <div class="bd-hint" data-ll="Enter the PIN of the device or scan its QR code.">
+                    <div data-ll="Enter the PIN of the device or scan its QR code.">
                         Enter the PIN of the device or scan its QR code.</div>
                     <div class="bd-row">
                         <input type="text" id="blxPIN" size="9" inputmode="numeric" autocomplete="off"
@@ -143,7 +142,7 @@
                         </div>
                         <!-- Meldungen (Fortschritt, letzter Fehler) -->
                         <div class="bd-messages">
-                            <div><i class="bi-info-circle"></i><span data-ll="Info">Info</span>: <span id="blxInfoLine">-</span></div>
+                            <div><i class="bi-info-circle"></i><span id="blxInfoLine">-</span></div>
                             <div><i class="bi-chat-left-text"></i><span data-ll="Last message">Last message</span>: <span id="blxCmdRes">-</span></div>
                         </div>
                     </div>
@@ -167,18 +166,11 @@
                                     <input disabled type="checkbox" id="blxMeasureLog" class="jo-switch">
                                     <span data-ll="Log measurement">Log measurement</span>
                                 </label></span>
-                            <!-- Internet-Uebertragung: sendet 'i1' (bzw. '.lines 200' + 'i129'/'i131'), nur Logger mit Modem -->
+                            <!-- Internet-Uebertragung: sendet 'i1' (bzw. '.lines 200' + 'i129'/'i131'), nur Logger mit Modem.
+                                 Schalter Diagnoseprotokoll/Laengere Netzsuche stehen in der Rueckfrage vor dem Start (app.js) -->
                             <span id="blxInetSpan" class="bd-act-item" style="display:none">
                                 <button disabled id="blxInetButton" data-llt="Send data to the server now (mobile network or LoRaWAN).">
-                                    <i class="bi-cloud-arrow-up"></i> <span data-ll="Test Internet Transfer">Test Internet Transfer</span></button>
-                                <label id="blxInetDiagLabel" class="bd-check bd-small-label" data-llt="Includes modem commands (i129) with server and device details">
-                                    <input disabled checked type="checkbox" id="blxInetDiag" class="jo-switch">
-                                    <span data-ll="Detailed diagnostic log">Detailed diagnostic log</span>
-                                </label>
-                                <label id="blxInetLongLabel" class="bd-check bd-small-label" data-llt="Longer network search, includes the diagnostic log (i131)">
-                                    <input disabled type="checkbox" id="blxInetLong" class="jo-switch">
-                                    <span data-ll="Longer network search">Longer network search</span>
-                                </label></span>
+                                    <i class="bi-cloud-arrow-up"></i> <span data-ll="Test Internet Transfer">Test Internet Transfer</span></button></span>
                         </div>
                         <!-- Speicherinfo, Werkseinstellungen (nur Logger), Raw (Sensoren); Speicher loeschen rechts -->
                         <div class="bd-act-bar">
@@ -229,6 +221,11 @@
                             <span id="blxSdiBusSpan" class="bd-act-item" style="display:none">
                                 <button disabled id="blxSdiBusButton" data-llt="Lists the sensors on the SDI-12 bus of the logger (address, manufacturer, model, serial number).">
                                     <i class="bi-search"></i> <span data-ll="Search SDI-12 bus">Search SDI-12 bus</span></button></span>
+                            <!-- 433-MHz-zu-SDI-12-Konverter am SDI-12-Bus (sdi433.js, nur Terminal-Befehle z+/z.../z-).
+                                 Die Bus-Suche ist ein eigener Punkt (Knopf davor) -->
+                            <span id="blxSdi433Span" class="bd-act-item" style="display:none">
+                                <button disabled id="blxSdi433Button" data-llt="Set up the radio channels of the GeoPrecision 433 MHz to SDI-12 converter and run a test measurement.">
+                                    <i class="bi-broadcast"></i> <span data-ll="433 MHz converter">433 MHz converter</span></button></span>
                             <span id="blxServiceSpan" class="bd-act-item" style="display:none">
                                 <button disabled id="blxServiceParametersButton" data-llt="System parameters and raw editor (service only).">
                                     <i class="bi-wrench"></i> <span data-ll="Service Parameter">Service Parameter</span></button></span>
@@ -244,7 +241,7 @@
                 <section id="bd-block-data" class="bd-block" style="display:none">
                     <div class="bd-block-head"><h2 data-ll="Measured data">Measured data</h2></div>
                     <div class="bd-card bd-act">
-                        <div class="bd-act-bar">
+                        <div class="bd-act-bar bd-act-data">
                             <button disabled id="blxUploadButton" class="bd-primary" data-llt="Reads the recorded data from the logger into this browser.">
                                 <i class="bi-arrow-down-circle"></i> <span data-ll="Sync to browser">Sync to browser</span></button>
                             <span class="bd-act-sep" aria-hidden="true"></span>
@@ -260,10 +257,11 @@
                 </section>
 
                 <!-- 5. Gespeicherte Geraetedaten: Geraete mit Daten in diesem Browser, standardmaessig eingeklappt (ganze Kopfzeile
-                     klickbar). ids bd-advanced* und localStorage-Key bleiben (Zustand Ein-/Ausklappen) -->
-                <section class="bd-block">
+                     klickbar), ohne gespeicherte Geraete ausgeblendet (app.js updateDeviceList). ids bd-advanced* und
+                     localStorage-Key bleiben (Zustand Ein-/Ausklappen) -->
+                <section id="bd-block-stored" class="bd-block" hidden>
                     <div id="bd-advanced-head" class="bd-block-head bd-block-toggle">
-                        <h2 data-ll="Stored device data">Stored device data</h2>
+                        <h2><span data-ll="Stored device data">Stored device data</span> <span id="bd-devcount" class="bd-count"></span></h2>
                         <button id="button-toggle-advanced" class="jo-ghost" aria-expanded="true" aria-controls="bd-advanced" data-llt="Show/hide">
                             <i class="bi-chevron-up"></i></button>
                     </div>

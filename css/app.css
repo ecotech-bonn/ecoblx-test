@@ -918,6 +918,11 @@ dialog {
         border-radius: 8px;
         padding: 0.35em 0.6em;
         cursor: pointer;
+        user-select: none;
+
+        & .ok-dialog-checktext:empty {
+            display: none;
+        }
     }
 
     /* Spinner bekommt Sonderbehandlung */
@@ -1137,11 +1142,37 @@ dialog {
             flex: 1 1 100%;
         }
     }
+
+    & .bd-hint:empty {
+        display: none;
+    }
 }
 
 .bd-hint {
     font-size: 0.86em;
     color: var(--text-muted);
+}
+
+/* Anzahl neben einer Blockueberschrift (z.B. gespeicherte Geraete) */
+.bd-count {
+    font-size: 0.75em;
+    font-weight: 600;
+    color: var(--text-muted);
+    background-color: var(--surface-2);
+    border-radius: 999px;
+    padding: 0.1em 0.6em;
+
+    &:empty {
+        display: none;
+    }
+}
+
+/* Schalter in einer Rueckfrage (z.B. Internet-Uebertragung) */
+.bd-dlg-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    margin-top: 0.9em;
 }
 
 /* Geraete-Info: Kennwerte nebeneinander (schmal: 2 Spalten) */
@@ -1206,6 +1237,15 @@ dialog {
     & i.bi-shield-lock {
         color: var(--warn);
     }
+
+    /* Handy: Eingabe nimmt den Platz neben den Knoepfen (eine Zeile) */
+    @media (max-width: 600px) {
+        & #blxPIN {
+            flex: 1 1 5em;
+            min-width: 0;
+            width: 5em;
+        }
+    }
 }
 
 .bd-row {
@@ -1259,13 +1299,45 @@ dialog {
         display: none;
     }
 
+    /* Handy: einheitliche Liste, jeder Knopf ueber die ganze Breite (Symbole in einer Flucht) */
     @media (max-width: 600px) {
+        flex-direction: column;
+        align-items: stretch;
+
         & .bd-act-end {
             margin-left: 0;
         }
 
         & .bd-act-sep {
             display: none;
+        }
+
+        & button {
+            flex: 1 1 100%;
+            justify-content: flex-start;
+            min-height: 2.6em;
+        }
+
+        /* Knopf mit Schalter (Messen): Schalter rechts daneben */
+        & .bd-act-item:has(> .bd-check) > button {
+            flex: 1 1 auto;
+        }
+
+        /* Messdaten: Laden ueber die ganze Breite, darunter Tabelle/Grafik/Export nebeneinander */
+        &.bd-act-data {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+
+            & button {
+                justify-content: center;
+                min-width: 0;
+                padding-left: 0.4em;
+                padding-right: 0.4em;
+            }
+
+            & #blxUploadButton {
+                grid-column: 1 / -1;
+            }
         }
     }
 }
@@ -1545,9 +1617,22 @@ button.bd-devitem {
     }
 }
 
-/* Tabelle der Messdaten (edtexport.js tableDialog) */
+/* Tabelle der Messdaten (edtexport.js tableDialog). Breite nach Inhalt: wenige Kanaele ergeben einen schmalen
+   Dialog, viele nutzen die ganze Fensterbreite, erst danach wird seitlich gescrollt (Zeitspalte bleibt stehen).
+   Nur ein Rahmen (der der Tabelle), sie bekommt auch die ganze Hoehe des Dialogs */
+dialog:has(.bd-tabview) {
+    max-width: calc(100% - 1.5em);
+}
+
+dialog:not(#spinner-dialog):not(#qrscanner-dialog) .jo-dialog-big.bd-tabview {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    overflow: hidden;
+}
+
 .bd-tabview {
-    width: min(1100px, calc(92vw - 2.8em));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -1571,28 +1656,63 @@ button.bd-devitem {
 }
 
 .bd-tabwrap {
-    max-height: 62vh;
+    flex: 1 1 auto;
+    min-height: 6em;
     overflow: auto;
+    overscroll-behavior: contain;
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    background-color: var(--bg);
 
+    /* separate statt collapse: Linien bleiben an den haftenden Zellen (Kopf, Zeitspalte) */
     & .bd-datatab {
         margin: 0;
         border: 0;
         border-radius: 0;
+        border-collapse: separate;
+        border-spacing: 0;
 
         & th,
         & td {
             white-space: nowrap;
+            padding-left: 0.9em;
+            padding-right: 0.9em;
+        }
+
+        & :is(th, td):first-child {
+            position: sticky;
+            left: 0;
+            background-color: var(--bg);
+            box-shadow: 1px 0 0 var(--border);
+        }
+
+        @media (max-width: 600px) {
+            font-size: 0.86em;
+
+            & th,
+            & td {
+                padding-left: 0.45em;
+                padding-right: 0.45em;
+            }
         }
     }
 
-    & thead th {
+    & .bd-datatab thead th {
         text-transform: none; /* Einheiten wie 'uS/cm' unveraendert */
         position: sticky;
         top: 0;
         z-index: 1;
         background-color: var(--surface-2);
+
+        &:first-child {
+            z-index: 2;
+        }
+    }
+
+    & > .bd-hint {
+        position: sticky;
+        left: 0;
+        padding: 0.5em 0.9em;
     }
 
     & .bd-alarm {
@@ -1710,6 +1830,14 @@ dialog:has(.bd-chart) {
 
     & .bd-table td:nth-last-child(-n+2) {
         overflow-wrap: break-word;
+    }
+
+    /* Handy: engere Zellen, damit alle Spalten ohne seitliches Scrollen passen */
+    @media (max-width: 600px) {
+        & .bd-table :is(th, td) {
+            padding-left: 0.3em;
+            padding-right: 0.3em;
+        }
     }
 
     & .bd-exp-fmt {
@@ -1925,6 +2053,10 @@ dialog:has(.sb-wrap) {
     min-height: 1.4em;
     color: var(--text-muted);
 
+    &:empty {
+        display: none;
+    }
+
     &.sb-ok {
         color: var(--success);
     }
@@ -1983,12 +2115,107 @@ dialog:has(.sb-wrap) {
     }
 }
 
+/* Schmal (Handy, Tablet hochkant): die sieben Spalten passen nicht nebeneinander. Statt seitlich zu scrollen
+   steht jedes Geraet als Block: Adresse links, daneben Hersteller + Modell, darunter Version, Seriennummer und
+   SDI-12-Version mit ihren Spaltennamen (data-label), zuletzt die Antwort im Wortlaut */
+@container (max-width: 46em) {
+    .sb-table {
+        display: block;
+
+        & thead {
+            display: none;
+        }
+
+        & tbody {
+            display: block;
+        }
+
+        & tr {
+            display: grid;
+            grid-template-columns: 2.2em auto auto minmax(0, 1fr);
+            column-gap: 1.1em;
+            padding: 0.45em 0;
+            border-top: 1px solid var(--border);
+        }
+
+        & tr.sb-row-bad {
+            background-color: var(--warn-soft);
+        }
+
+        & td {
+            border: none;
+            padding: 0.1em 0;
+            background: none;
+        }
+
+        & tr.sb-row-bad > td {
+            background: none;
+        }
+
+        & .sb-c-addr {
+            grid-column: 1;
+            grid-row: 1 / span 3;
+            padding-left: 0.45em;
+            font-size: 1.1em;
+        }
+
+        & .sb-c-vendor,
+        & .sb-c-model {
+            font-weight: 600;
+        }
+
+        & .sb-c-vendor,
+        & .sb-c-fw {
+            grid-column: 2;
+        }
+
+        & .sb-c-model {
+            grid-column: 3 / -1;
+        }
+
+        & td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            font-family: var(--font);
+            font-size: 0.72em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        & .sb-c-raw,
+        & .sb-c-wide {
+            grid-column: 2 / -1;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        & .sb-c-raw {
+            font-size: 0.85em;
+            color: var(--text-muted);
+        }
+
+        & td.sb-c-wide:first-child {
+            grid-column: 1 / -1;
+            padding-left: 0.45em;
+        }
+    }
+}
+
 /* ===================== 7. Parameter-Editoren (params.js) ===================== */
 /* Editor-Dialog mit fester Groesse: beim Aufklappen, Zufuegen und Entfernen verschiebt sich nichts.
    Kopfzeile (Ueberblick, Aenderungen) und Fuss (Knoepfe) stehen fest, nur die Mitte scrollt. */
 dialog:has(.pf-editor) {
     width: min(70em, 94vw);
     height: min(54em, calc(100dvh - 2em));
+}
+
+/* Kanaltabelle: mehr von der Fensterbreite (die Spalten wachsen mit, laengere Zahlen und Einheiten bleiben lesbar;
+   Tablets quer zeigen die Tabelle statt der Karten) */
+dialog:has(.pf-chan-editor) {
+    width: min(84em, calc(100% - 2em));
+    max-width: none;
 }
 
 @media (max-width: 600px) {
@@ -2957,6 +3184,43 @@ button.pf-noteline {
     }
 }
 
+/* Mittlere Breite (Tablet hochkant, schmales Fenster): Karte bleibt, aber alle Felder eines Kanals stehen in
+   einer Zeile unter Nummer und Knoepfen (statt in drei Zeilen mit sehr breiten Feldern). Raster mit 26 Spalten */
+@container (min-width: 640px) and (max-width: 920px) {
+    .pf-table {
+        & .pf-row {
+            grid-template-columns: 2em repeat(26, minmax(0, 1fr));
+        }
+
+        & .pf-row > .pf-c-tog {
+            grid-row: 1 / span 2;
+        }
+
+        & .pf-row > .pf-c-no {
+            grid-column: 2 / span 16;
+        }
+
+        & tbody.pf-chan > .pf-row > td.pf-c-act {
+            grid-column: 18 / -1;
+        }
+
+        & .pf-row > .pf-c-sdi,
+        & .pf-row > .pf-c-alm,
+        & .pf-row > .pf-c-alm ~ .pf-c-num {
+            grid-column: span 3;
+        }
+
+        & .pf-row > .pf-c-idx {
+            grid-column: span 2;
+        }
+
+        & .pf-row > .pf-c-unit,
+        & .pf-row > .pf-c-num {
+            grid-column: span 4;
+        }
+    }
+}
+
 /* Bestaetigung der Aenderungen vor dem Senden */
 .pf-confirm {
     white-space: normal;
@@ -3104,4 +3368,475 @@ dialog .pf-editor.ce-raw {
     padding: 0.6em 0.8em;
     font-weight: 650;
     margin-bottom: 0.9em;
+}
+
+/* ===================== 8. 433-MHz-zu-SDI-12-Konverter (sdi433.js) ===================== */
+dialog:has(.s4-wrap) {
+    width: min(60em, 94vw);
+    height: min(50em, calc(100dvh - 2em));
+}
+
+@media (max-width: 600px) {
+    dialog:has(.s4-wrap):not(#spinner-dialog):not(#ok-dialog) {
+        height: 94dvh;
+    }
+}
+
+dialog .jo-dialog-content:has(> .s4-wrap) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+}
+
+/* container-type: breite Tabelle bestimmt nicht die Dialogbreite (scrollt innen) */
+.s4-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    container-type: inline-size;
+    gap: 0.5em;
+    white-space: normal;
+    font-size: 0.94em;
+
+    & button {
+        min-height: 2em;
+        padding: 0.25em 0.7em;
+    }
+
+    & h3 {
+        display: inline;
+        font-size: 1em;
+        font-weight: 650;
+        margin: 0;
+    }
+}
+
+.s4-top,
+.s4-form,
+.s4-sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5em 0.8em;
+}
+
+.s4-top,
+.s4-sec-head {
+    align-items: center;
+}
+
+/* Abschnittskopf: Abstand nur, wenn darunter etwas steht (leere/versteckte Ergebnisbereiche) */
+.s4-sec-head:not(:last-child) {
+    margin-bottom: 0.5em;
+}
+
+.s4-sec-head:has(+ :is([hidden], :empty):last-child) {
+    margin-bottom: 0;
+}
+
+.s4-field {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.15em;
+
+    &>span {
+        font-size: 0.78em;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    & input[type=text] {
+        width: 9em;
+    }
+}
+
+.s4-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--text-muted);
+
+    & input {
+        width: 4.5em;
+    }
+
+    & input.s4-addr {
+        width: 3em;
+        text-align: center;
+    }
+}
+
+.s4-grow {
+    flex: 1 1 auto;
+}
+
+.s4-muted {
+    color: var(--text-muted);
+}
+
+.s4-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    border: 1px solid var(--warn);
+    background-color: var(--warn-soft);
+    color: var(--warn);
+    font-size: 0.85em;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* schmal (Handy): Versorgungs-Anzeige nur als Symbol */
+@container (max-width: 34em) {
+    .s4-chip > span {
+        display: none;
+    }
+}
+
+/* Statuszeile: Text links, rechts Versorgungs-Anzeige und (waehrend eines Ablaufs) der Stopp-Knopf */
+.s4-statusrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 2em;
+}
+
+.s4-status {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--text-muted);
+
+    &.s4-ok {
+        color: var(--success);
+    }
+
+    &.s4-warn {
+        color: var(--warn);
+    }
+
+    &.s4-err {
+        color: var(--danger);
+    }
+}
+
+/* Kennung des Geraets unter der eingestellten Adresse, in der Kopfzeile neben den Knoepfen */
+.s4-ident {
+    padding: 0.25em 0.7em;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-soft);
+    font-weight: 600;
+
+    & > i {
+        color: var(--success);
+    }
+
+    /* anderes SDI-12-Geraet unter der Adresse (kein Konverter) */
+    &.s4-other {
+        background-color: var(--warn-soft);
+
+        & > i {
+            color: var(--warn);
+        }
+    }
+}
+
+/* Scrollbereich wie bei den Parameter-Editoren: ohne Kasten, nur Linien oben/unten */
+dialog .s4-body {
+    background: none;
+    border: none;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding: 0 0.5em 0 0;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+}
+
+.s4-sec {
+    padding: 0.8em 0;
+
+    /* Trennlinie nur zwischen sichtbaren Abschnitten (die Geraeteliste ganz oben erscheint erst nach einer Bus-Suche) */
+    &:not([hidden]) ~ .s4-sec {
+        border-top: 1px solid var(--border);
+    }
+
+    & .bd-hint {
+        margin: 0.4em 0;
+    }
+
+    & > .s4-form {
+        margin: 0.5em 0;
+    }
+}
+
+details.s4-sec > summary {
+    cursor: pointer;
+    padding: 0.1em 0;
+}
+
+details.s4-sec[open] > summary {
+    margin-bottom: 0.4em;
+}
+
+.s4-tablewrap {
+    overflow-x: auto;
+}
+
+.s4-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 40em;
+
+    /* kurze Listen (Geraete am Bus, Funklogger, Messwerte): passen auch auf das Handy */
+    &.s4-narrow {
+        min-width: 0;
+    }
+
+    & th {
+        font-size: 0.78em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-align: left;
+        padding: 0.3em 0.45em;
+        border-bottom: 1px solid var(--border-strong);
+        white-space: nowrap;
+    }
+
+    & td {
+        padding: 0.25em 0.45em;
+        border-top: 1px solid var(--border);
+        background-color: var(--surface);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    & tr.s4-row-first > td {
+        border-top-color: var(--border-strong);
+    }
+
+    & tr.s4-row-off > td {
+        color: var(--text-faint);
+    }
+
+    & tr.s4-row-err > td {
+        background-color: var(--warn-soft);
+    }
+
+    & .s4-c-no {
+        white-space: nowrap;
+        font-weight: 600;
+    }
+
+    & input.s4-num {
+        width: 6.5em;
+        min-height: 1.9em;
+        padding: 0.2em 0.4em;
+    }
+
+    & input.s4-changed {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+    }
+
+    & .s4-val {
+        white-space: nowrap;
+    }
+
+    & .s4-warn,
+    & .s4-c-note {
+        white-space: normal;
+        overflow-wrap: normal;
+    }
+
+    & .s4-warn {
+        color: var(--warn);
+    }
+}
+
+/* Schmal (Handy): kein seitliches Scrollen. Kanaltabelle zweizeilig je Kanal: oben Kanal, Funklogger,
+   Zugangscode, Index und Schalter unter dem Tabellenkopf, darunter Offset und Multiplikator mit ihren Namen
+   (data-label). Kurze Listen: engere Zellen, Index und Hinweis duerfen umbrechen, Knopf nur als Symbol */
+@container (max-width: 40em) {
+    .s4-btxt {
+        display: none;
+    }
+
+    .s4-table {
+        & th,
+        & td {
+            padding-left: 0.3em;
+            padding-right: 0.3em;
+        }
+
+        & th {
+            font-size: 0.7em;
+            letter-spacing: 0.02em;
+        }
+
+        & .s4-c-idx,
+        & .s4-c-note {
+            white-space: normal;
+            overflow-wrap: normal;
+        }
+    }
+
+    .s4-table.s4-narrow {
+        font-size: 0.93em;
+    }
+
+    .s4-table:not(.s4-narrow) {
+        display: block;
+        min-width: 0;
+
+        & thead,
+        & tbody {
+            display: block;
+        }
+
+        & tr {
+            display: grid;
+            grid-template-columns: 3.4em repeat(12, minmax(0, 1fr)) 3em;
+            align-items: center;
+        }
+
+        & thead tr {
+            border-bottom: 1px solid var(--border-strong);
+        }
+
+        & tbody tr {
+            border-top: 1px solid var(--border);
+            padding: 0.2em 0;
+            background-color: var(--surface);
+        }
+
+        & tbody tr.s4-row-first {
+            border-top-color: var(--border-strong);
+        }
+
+        & tbody tr.s4-row-err {
+            background-color: var(--warn-soft);
+        }
+
+        & th {
+            border-bottom: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        & th.s4-c-off,
+        & th.s4-c-fac {
+            display: none;
+        }
+
+        & td {
+            border-top: none;
+            background: none;
+            padding-top: 0.15em;
+            padding-bottom: 0.15em;
+            min-width: 0;
+        }
+
+        & tr.s4-row-err > td {
+            background: none;
+        }
+
+        /* Funklogger, Zugangscode, Index */
+        & :is(th, td):nth-child(2):not(.s4-c-wide) {
+            grid-column: span 4;
+        }
+
+        & :is(th, td):nth-child(3) {
+            grid-column: span 5;
+        }
+
+        & :is(th, td):nth-child(4) {
+            grid-column: span 3;
+        }
+
+        & td.s4-c-wide {
+            grid-column: 2 / -1;
+        }
+
+        & td.s4-c-off {
+            grid-column: 2 / span 6;
+        }
+
+        & td.s4-c-fac {
+            grid-column: 8 / -1;
+        }
+
+        & td[data-label] {
+            display: flex;
+            align-items: center;
+            gap: 0.45em;
+
+            &::before {
+                content: attr(data-label);
+                font-size: 0.7em;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.02em;
+                color: var(--text-muted);
+            }
+        }
+
+        & input.s4-num {
+            flex: 1 1 4em;
+            width: 4em;
+            min-width: 0;
+        }
+    }
+}
+
+.s4-warn-ic {
+    color: var(--warn);
+}
+
+.s4-pre {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin: 0.5em 0;
+    padding: 0.5em 0.7em;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+}
+
+.s4-log {
+    max-height: 18em;
+    overflow: auto;
+}
+
+.s4-list {
+    margin: 0.2em 0;
+    padding-left: 1.3em;
+
+    & li {
+        margin: 0.3em 0;
+    }
+}
+
+.s4-warn-txt {
+    color: var(--warn);
+}
+
+.s4-err-txt {
+    color: var(--danger);
+}
+
+/* Meldung unter dem Formular "Funklogger zuordnen" (Eingabefehler je Zeile) */
+.s4-msg {
+    white-space: pre-line;
+    font-size: 0.9em;
+    margin: 0.4em 0;
 }
