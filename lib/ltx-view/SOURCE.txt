@@ -1,2 +1,2 @@
-ltx-view, Commit 12fff56
+ltx-view, Commit a08cbc0
 Nicht hier bearbeiten: Quelle ist das Repo ltx-view, Abgleich mit make\sync_ltxview.ps1
