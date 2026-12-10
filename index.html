@@ -4,7 +4,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- viewport-fit=cover: Flaeche bis an den Bildschirmrand (Notch, Gestenleiste), Abstaende in app.css ueber env(safe-area-inset-*) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta property="og:title" content="enviLog" />
     <meta property="og:description" content="Measure, configure and read out data loggers via Bluetooth." />
@@ -123,6 +124,16 @@
                         <button id="blxScanPinButton">
                             <i class="bi-qr-code-scan"></i> <span data-ll="Scan">Scan</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Logger verbunden, hat aber bei der Identifikation nicht geantwortet (z.B. Internet-Uebertragung laeuft) -->
+                <div id="blxIdRetry" class="bd-card bd-attention" style="display:none">
+                    <div data-ll="The logger did not answer. It is probably busy (measurement or internet transfer). Wait a moment and try again.">
+                        The logger did not answer. It is probably busy (measurement or internet transfer). Wait a moment and try again.</div>
+                    <div class="bd-row">
+                        <button id="blxIdRetryButton" class="bd-primary"><i class="bi-arrow-repeat"></i>
+                            <span data-ll="Try again">Try again</span></button>
                     </div>
                 </div>
 

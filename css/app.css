@@ -162,6 +162,19 @@ body {
     font-size: calc(var(--fontrel) * 16px);
     line-height: 1.4;
     -webkit-font-smoothing: antialiased;
+    /* Handy quer: Browser vergroessert die Schrift nicht von sich aus (Groesse stellt der Nutzer in der Kopfzeile ein) */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Finger: Doppeltipp zoomt nicht, Tippen reagiert sofort (Zoomen mit zwei Fingern bleibt) */
+button,
+select,
+input,
+label,
+summary,
+a {
+    touch-action: manipulation;
 }
 
 [hidden] {
@@ -600,6 +613,8 @@ progress {
     height: 100dvh;
     overflow: hidden;
 
+    /* Raender mit env(): Aussparungen des Bildschirms (Notch, abgerundete Ecken, Gestenleiste) bleiben frei;
+       die Farbe der Kopf-/Fusszeile laeuft bis an den Rand (viewport-fit=cover in index.html) */
     .jo-menu-header {
         display: flex;
         align-items: center;
@@ -607,15 +622,21 @@ progress {
         background-color: var(--header-bg);
         color: var(--header-text);
         border-bottom: 3px solid var(--ci-teal);
-        padding: 0 0.75em;
-        height: var(--hdrheight);
+        padding: env(safe-area-inset-top, 0px) max(0.75em, env(safe-area-inset-right, 0px)) 0 max(0.75em, env(safe-area-inset-left, 0px));
+        height: calc(var(--hdrheight) + env(safe-area-inset-top, 0px));
         box-sizing: border-box;
+        /* Breite der Kopfzeile in em (folgt der eingestellten Schriftgroesse) steuert, was hineinpasst. Gemessen
+           wird die Inhaltsbreite, also ohne die 2 x 0.75em Rand: 36em = 600 px Fenster bei 100 % Schrift */
+        container: bdhdr / inline-size;
 
+        /* Name darf schrumpfen: lieber abgeschnitten als unter den Knoepfen rechts */
         .jo-brand {
             display: flex;
             align-items: baseline;
             gap: 0.6em;
+            flex: 0 1 auto;
             min-width: 0;
+            overflow: hidden;
             white-space: nowrap;
 
             & .jo-signet {
@@ -639,10 +660,6 @@ progress {
                 color: var(--header-muted);
                 overflow: hidden;
                 text-overflow: ellipsis;
-
-                @media (max-width: 600px) {
-                    display: none;
-                }
             }
         }
 
@@ -682,26 +699,81 @@ progress {
                 color: var(--text);
                 background-color: var(--surface);
             }
+        }
 
-            /* Schmal: nur Symbol */
-            @media (max-width: 600px) {
-                & .bd-hdr-label {
+        /* Schmal (Fenster bis 600 px bei 100 % Schrift): ohne Version, Scan nur als Symbol */
+        @container bdhdr (max-width: 36em) {
+            & .jo-version,
+            & .bd-hdr-label {
+                display: none;
+            }
+        }
+
+        /* Sehr schmal (Fenster bis ca. 375 px, oder grosse Schrift): Knoepfe enger */
+        @container bdhdr (max-width: 22em) {
+            & .jo-brand {
+                gap: 0.4em;
+            }
+
+            & .bd-hdr-tools {
+                gap: 0.25em;
+
+                & .bd-hdr-btn {
+                    padding: 0 0.45em;
+                }
+
+                & .bd-hdr-select {
+                    padding-left: 0.45em;
+                    padding-right: 1.3em;
+                    background-position: right 0.3em center;
+                }
+            }
+        }
+
+        /* Bis ca. 348 px: Schriftzug ohne Signet */
+        @container bdhdr (max-width: 20.3em) {
+            & .jo-signet {
+                display: none;
+            }
+        }
+
+        /* Noch schmaler (bis ca. 308 px, z. B. Falt-Handy zugeklappt): nur das Signet, der Schriftzug passt nicht
+           mehr neben die Knoepfe */
+        @container bdhdr (max-width: 17.8em) {
+            & .jo-signet {
+                display: block;
+            }
+
+            & .jo-brand {
+                flex-shrink: 0;
+                margin-left: -0.3em;
+
+                & b {
                     display: none;
                 }
+            }
+
+            & .bd-hdr-tools {
+                flex-shrink: 1;
+                min-width: 0;
+                margin-right: -0.3em;
             }
         }
     }
 
+    /* Fuss: passt nicht alles nebeneinander (Service, AutoPIN, Update, Installieren), bricht er um statt abzuschneiden */
     .jo-menu-footer {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 0.75em;
+        align-content: center;
+        gap: 0.25em 0.75em;
         background-color: var(--surface);
         border-top: 1px solid var(--border);
         color: var(--text-muted);
         font-size: 0.82em;
-        padding: 0 0.75em;
-        height: var(--ftrheight);
+        padding: 0.2em max(0.75em, env(safe-area-inset-right, 0px)) calc(0.2em + env(safe-area-inset-bottom, 0px)) max(0.75em, env(safe-area-inset-left, 0px));
+        min-height: calc(var(--ftrheight) + env(safe-area-inset-bottom, 0px));
         box-sizing: border-box;
         white-space: nowrap;
 
@@ -709,6 +781,15 @@ progress {
             font-size: 0.95em;
             min-height: auto;
             padding: 0.15em 0.6em;
+        }
+
+        /* Installieren rechts (der leere Platzhalter davor wird nicht mehr gebraucht) */
+        & > .jo-menu-right:empty {
+            display: none;
+        }
+
+        & > #joInstallApp {
+            margin-left: auto;
         }
     }
 
@@ -719,10 +800,13 @@ progress {
         overflow: auto;
         scroll-behavior: smooth;
         background-color: var(--bg);
+        padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 
         .jo-user-section {
             color: var(--text);
-            font-size: calc(1rem * var(--fontrel));
+            /* 1rem enthaelt die eingestellte Schriftgroesse schon (html: --fontrel * 16px). Frueher zusaetzlich
+               mal --fontrel: 150 % ergab im Inhalt 225 %, 50 % nur 25 % (Kopfzeile und Dialoge dagegen 150 % / 50 %) */
+            font-size: 1rem;
             max-width: 76em;
             margin: 0 auto;
             padding: 1.25em 1.5em 0.5em 1.5em;
@@ -882,8 +966,15 @@ dialog {
         line-height: 1.3;
     }
 
+    /* Langer Inhalt (z.B. Export am Handy) scrollt innen, Kopf und Knoepfe bleiben sichtbar.
+       Rand + Gegenrand: Fokusringe am Rand werden vom Scrollbereich nicht abgeschnitten */
     .jo-dialog-content {
         overflow-wrap: anywhere;
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 4px;
+        margin: -4px;
     }
 
     /* Knoepfe rechts (OK/Senden ganz rechts), Zusatzknoepfe links */
@@ -980,7 +1071,7 @@ dialog {
         margin: auto 0 0 0;
         border-radius: var(--radius-lg) var(--radius-lg) 0 0;
         max-height: 94dvh;
-        padding: 1em 0.9em 0.9em 0.9em;
+        padding: 1em max(0.9em, env(safe-area-inset-right, 0px)) max(0.9em, env(safe-area-inset-bottom, 0px)) max(0.9em, env(safe-area-inset-left, 0px));
 
         .jo-dialog-big {
             padding: 0.6em;
@@ -1009,11 +1100,102 @@ dialog {
     }
 }
 
+/* Niedriges Fenster (Handy quer): grosse Dialoge (Editoren, Tabelle, Grafik, Export ...) fuellen den Bildschirm,
+   Kopf und Knoepfe kompakt in je einer Zeile - sonst bleibt fuer den Inhalt kaum eine Zeile. Rueckfragen
+   (#ok-dialog) und Spinner bleiben klein. Tabelle und Grafik: nur das X schliesst (der OK-Knopf tat dasselbe) */
+@media (max-height: 500px) {
+    :root {
+        --hdrheight: calc(14px + var(--fontrel) * 28px);
+    }
+
+    dialog#custom-dialog:not(#spinner-dialog):not(#qrscanner-dialog) {
+        width: 100vw;
+        max-width: 100vw;
+        min-width: 0;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border-radius: 0;
+        padding: max(0.6em, env(safe-area-inset-top, 0px)) max(0.9em, env(safe-area-inset-right, 0px)) max(0.6em, env(safe-area-inset-bottom, 0px)) max(0.9em, env(safe-area-inset-left, 0px));
+
+        .jo-dialog-header {
+            font-size: 1.05em;
+            padding-bottom: 0.4em;
+        }
+
+        .jo-dialog-buttonclose {
+            top: max(0.15em, env(safe-area-inset-top, 0px));
+            right: max(0.5em, env(safe-area-inset-right, 0px));
+            width: 2.4em;
+            height: 2.4em;
+        }
+
+        /* Inhalt fuellt die Hoehe, die Knoepfe stehen unten */
+        .jo-dialog-content {
+            flex: 1 1 auto;
+        }
+
+        .jo-dialog-big {
+            padding: 0.5em;
+        }
+
+        /* Editor-Kopfzeile: Kurzueberblick und Aenderungen in einer Zeile, wenn es passt */
+        .pf-summary {
+            flex-basis: 14em;
+        }
+
+        .pf-toolbar {
+            margin-bottom: 0.3em;
+        }
+
+        .jo-dialog-footer {
+            flex-wrap: nowrap;
+            padding-top: 0.5em;
+
+            & .jo-dialog-buttons-customextra {
+                flex: 0 1 auto;
+                flex-wrap: nowrap;
+                margin-right: auto;
+            }
+
+            & button {
+                flex: 0 1 auto;
+                min-width: 0;
+                font-size: 0.92em;
+            }
+
+            & .jo-dialog-buttonok {
+                min-width: 6em;
+            }
+        }
+
+        &:has(.bd-chart, .bd-tabview) .jo-dialog-footer {
+            display: none;
+        }
+    }
+
+    dialog#ok-dialog {
+        max-height: calc(100dvh - 1em);
+    }
+}
+
+/* Weniger Bewegung gewuenscht (Einstellung des Geraets): Dialoge/Hinweise erscheinen ohne Einblenden, kein weiches Scrollen */
+@media (prefers-reduced-motion: reduce) {
+    dialog[open]:not(#qrscanner-dialog),
+    .jo-toast {
+        animation: none;
+    }
+
+    .jo-vcontainer .jo-content {
+        scroll-behavior: auto;
+    }
+}
+
 /* Kurze Rueckmeldung ohne Dialog (JD.toast) */
 .jo-toasts {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--ftrheight) + 1em);
+    bottom: calc(var(--ftrheight) + env(safe-area-inset-bottom, 0px) + 1em);
     translate: -50% 0;
     display: flex;
     flex-direction: column;
@@ -1246,6 +1428,17 @@ dialog {
             width: 5em;
         }
     }
+
+    /* Sehr schmal: Eingabe in eigener Zeile, darunter beide Knoepfe gleich breit */
+    @media (max-width: 350px) {
+        & #blxPIN {
+            flex-basis: 100%;
+        }
+
+        & .bd-row button {
+            flex: 1 1 0;
+        }
+    }
 }
 
 .bd-row {
@@ -1302,6 +1495,7 @@ dialog {
     /* Handy: einheitliche Liste, jeder Knopf ueber die ganze Breite (Symbole in einer Flucht) */
     @media (max-width: 600px) {
         flex-direction: column;
+        flex-wrap: nowrap;
         align-items: stretch;
 
         & .bd-act-end {
@@ -1312,10 +1506,18 @@ dialog {
             display: none;
         }
 
+        /* lange Beschriftung (sehr schmal, grosse Schrift) bricht um statt aus dem Bild zu laufen */
         & button {
-            flex: 1 1 100%;
+            flex: 1 1 auto;
             justify-content: flex-start;
             min-height: 2.6em;
+            min-width: 0;
+            white-space: normal;
+            text-align: left;
+        }
+
+        & .bd-act-item > button {
+            flex: 1 1 100%;
         }
 
         /* Knopf mit Schalter (Messen): Schalter rechts daneben */
@@ -1388,8 +1590,9 @@ dialog {
 
     & .bd-mv {
         display: flex;
+        flex-wrap: wrap; /* sehr schmal: Wert unter dem Namen statt aus dem Bild */
         align-items: baseline;
-        gap: 0.6em;
+        gap: 0 0.6em;
         padding: 0.2em 0;
         border-top: 1px solid var(--border);
 
@@ -1403,7 +1606,8 @@ dialog {
 
         & .bd-mv-name {
             color: var(--text-muted);
-            flex: 1 1 auto;
+            flex: 1 1 0;
+            min-width: 5em;
         }
 
         & b {
@@ -1473,17 +1677,25 @@ dialog {
         min-height: 2.6em;
         padding: 0.45em 0.7em 0.15em 1.1em;
 
+        /* lange Ueberschrift (schmal, grosse Schrift) bricht um, der Knopf zum Ein-/Ausklappen bleibt im Kasten */
         & h2 {
             font-size: 1.1em;
             font-weight: 650;
             margin: 0;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 0.5em;
+            gap: 0.2em 0.5em;
+            min-width: 0;
+            overflow-wrap: anywhere;
 
             & i {
                 color: var(--text-muted);
             }
+        }
+
+        & > button {
+            flex: none;
         }
     }
 
@@ -1834,6 +2046,10 @@ dialog:has(.bd-chart) {
 
     /* Handy: engere Zellen, damit alle Spalten ohne seitliches Scrollen passen */
     @media (max-width: 600px) {
+        & .bd-exp-sets .bd-table {
+            font-size: 0.84em;
+        }
+
         & .bd-table :is(th, td) {
             padding-left: 0.3em;
             padding-right: 0.3em;
@@ -2438,6 +2654,7 @@ select.pf-invalid,
     align-items: center;
     gap: 0.3em 1em;
     min-height: 2.3em;
+    flex: none; /* zweizeilig (schmal): nicht stauchen, sonst liegt die zweite Zeile auf der Linie darunter */
     margin-bottom: 0.6em;
     font-size: 0.88em;
     white-space: normal;
@@ -2763,6 +2980,8 @@ dialog .pf-editor.pf-chan-editor {
 
 button.pf-addval {
     min-height: 0;
+    max-width: 100%;
+    white-space: normal; /* sehr schmal / grosse Schrift: Text bricht um statt ueberzustehen */
     padding: 0.2em 0.7em;
     font-size: 0.86em;
     border: 1px dashed transparent;
@@ -3123,6 +3342,7 @@ button.pf-noteline {
             grid-column: 10 / span 4;
             grid-row: 1;
             align-self: center;
+            justify-self: end; /* breiter als die vier Spalten (sehr schmal, Finger-Knoepfe): waechst nach links, nicht aus der Karte */
             text-align: right;
         }
 
@@ -3161,6 +3381,11 @@ button.pf-noteline {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        /* 'Alarm' steht ueber dem schmalen Schalter: nicht mit '...' kuerzen */
+        & td.pf-c-alm[data-label]::before {
+            overflow: visible;
         }
 
         & .pf-c-num .pf-cell,
@@ -3839,4 +4064,162 @@ details.s4-sec[open] > summary {
     white-space: pre-line;
     font-size: 0.9em;
     margin: 0.4em 0;
+}
+
+/* ===================== 9. Bedienung mit dem Finger (Handy, Tablet) ===================== */
+/* Nur Geraete, deren Hauptzeiger grob ist (Touchscreen ohne Maus). Bedienelemente bekommen mehr Hoehe bzw. eine
+   groessere Tippflaeche; mit Maus/Touchpad (auch Laptop mit Touchscreen) bleibt alles kompakt wie bisher.
+   Steht am Ende der Datei, damit es die kompakten Angaben der einzelnen Bereiche ueberschreibt. */
+@media (pointer: coarse) {
+    button,
+    select,
+    input:not([type=checkbox], [type=radio], [type=range], [type=file]),
+    textarea {
+        min-height: 2.6em;
+        box-sizing: border-box; /* auch Datumsfelder u. a., die oben nicht aufgezaehlt sind */
+    }
+
+    /* Eingaben nie kleiner als die Grundschrift: iPhone/iPad zoomen sonst beim Antippen in die Seite (unter 16 px) */
+    select,
+    textarea,
+    input:not([type=checkbox], [type=radio], [type=range], [type=file]) {
+        font-size: max(1em, calc(var(--fontrel) * 16px));
+    }
+
+    /* Schalter groesser, Tippflaeche ueber den Schalter hinaus */
+    input[type=checkbox].jo-switch {
+        font-size: 1.15em;
+
+        /* nur nach oben/unten: seitlich wuerde die Flaeche am rechten Rand ueber den Scrollbereich hinausragen */
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -0.55em 0;
+        }
+    }
+
+    .bd-check,
+    .pf-field > .pf-lab > label.pf-sw {
+        min-height: 2.4em;
+    }
+
+    .jo-vcontainer .jo-menu-header .bd-hdr-tools {
+        & .bd-hdr-btn,
+        & .bd-hdr-select {
+            min-height: 2.6em;
+            height: 2.6em;
+        }
+
+        & .bd-hdr-btn {
+            min-width: 2.6em;
+        }
+
+        & .bd-hdr-select {
+            font-size: max(0.9em, calc(var(--fontrel) * 16px));
+            height: 2.34em;
+            min-height: 2.34em;
+        }
+    }
+
+    /* Fuss bleibt niedrig: Knoepfe behalten ihre Hoehe, die Tippflaeche reicht nach oben und unten darueber hinaus */
+    .jo-vcontainer .jo-menu-footer button {
+        position: relative;
+        min-height: 2em;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -0.6em 0;
+        }
+    }
+
+    dialog .jo-dialog-buttonclose {
+        width: 2.75em;
+        height: 2.75em;
+        top: 0.4em;
+        right: 0.4em;
+    }
+
+    dialog .ok-dialog-check {
+        padding: 0.65em 0.8em;
+    }
+
+    button.bd-small,
+    .bd-table button,
+    .sb-presets button,
+    .pf-toolbar button,
+    .s4-wrap button,
+    button.pf-addval,
+    .jo-toast .bd-toast-btn {
+        min-height: 2.4em;
+    }
+
+    .bd-table button {
+        min-width: 2.6em;
+    }
+
+    .sb-presets button {
+        min-height: 2.8em;
+        min-width: 3em;
+    }
+
+    /* QR-Scanner (qrscanner.css, grosse Symbole): unveraendert */
+    #qrscanner-dialog button {
+        min-height: 2.2em;
+    }
+
+    /* Export: Format-Auswahl und aehnliche Umschalter */
+    .pf-seg span {
+        padding: 0.5em 0.8em;
+    }
+
+    /* Info-Symbol neben einer Beschriftung: klein bleiben, aber gut zu treffen */
+    button.pf-info {
+        position: relative;
+        min-height: 0;
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -0.8em -0.6em;
+        }
+    }
+
+    button.pf-noteline {
+        min-height: 0;
+        padding: 0.45em 0.4em;
+    }
+
+    details.s4-sec > summary {
+        padding: 0.55em 0;
+    }
+
+    .s4-table input.s4-num {
+        min-height: 2.3em;
+    }
+}
+
+/* Kanal-Editor mit dem Finger: in der Kartenansicht (schmal) groessere Knoepfe je Kanal; in der breiten Tabelle
+   (Tablet quer) bleiben sie kompakt, die Spalten sind dort fest */
+@container (max-width: 920px) {
+    @media (pointer: coarse) {
+        button.pf-toggle,
+        button.pf-rowbtn {
+            width: 2.3em;
+            height: 2.3em;
+        }
+    }
+}
+
+@container (min-width: 920.01px) {
+    @media (pointer: coarse) {
+        button.pf-toggle,
+        button.pf-rowbtn {
+            min-height: 0;
+        }
+
+        .pf-table .pf-cell:not(.jo-switch) {
+            min-height: 2.3em;
+        }
+    }
 }
